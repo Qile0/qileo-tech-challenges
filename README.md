@@ -1,21 +1,39 @@
-# Qileo Tech Challenge — Haritiana
+# ShopLite API — Test technique live (Nikolai)
 
-> Senior · 9 ans · Apps: laravel
+Backend **Laravel 13** de ShopLite, mini e-commerce : catalogue produits et commandes.
+C'est l'API que consomme l'app mobile ShopLite : **le contrat JSON est décrit par les tests, il ne doit pas changer.**
 
-## 🎯 Challenges
+```
+apps/laravel/
+├── routes/api.php                 routes de l'API
+├── app/Http/Controllers/Api/      ProductController, OrderController
+├── app/Http/Requests/             validation des entrées
+├── app/Http/Resources/            format JSON des réponses (contrat)
+├── app/Actions/PlaceOrder.php     passage de commande (stock, total)
+├── app/Policies/OrderPolicy.php   qui peut lire une commande
+├── app/Models/                    Product, Order, OrderLine
+└── tests/Feature/                 ProductsApiTest, OrdersApiTest
+```
 
-**laravel**: Transaction Monitoring — Surveillance AML des transactions fintech : détection de montants élevés, vélocité anormale, structuration et contreparties blacklistées.
+Contrat :
+- `GET /api/products?page=&limit=` → `{ data: [...], meta: { current_page, per_page, total } }`, 422 si page/limit invalides
+- `GET /api/products/{id}` → `{ data: { id, name, description, price, stock, tags } }`, 404 si inconnu
+- `POST /api/orders` (connecté) `{ lines: [{ product_id, quantity }] }` → 201 `{ data: { id, total, item_count, created_at } }`, 409 si stock insuffisant
+- `GET /api/orders/{id}` (connecté) → la commande, seulement pour son propriétaire
 
-## 🧪 Tests à faire passer
+Les tests décrivent le comportement attendu : **ils ne doivent pas être modifiés.**
 
-### laravel — Transaction Monitoring
-1. `flags_high_value_transaction()` — Détecte un montant ≥ 10 000 €
-2. `detects_velocity_breach()` — Détecte un seuil de vélocité (5 tx / 24 h)
-3. `detects_structuring_pattern()` — Détecte une structuration (3+ montants entre 9 000 € et 10 000 €)
-4. `evaluate_allows_low_risk_transaction()` — Autorise une transaction à faible risque
-5. `evaluate_blocks_blacklisted_counterparty()` — Bloque une contrepartie blacklistée
+## Consignes
 
-## 🚀 Démarrage
+Le projet ne compile pas et contient plusieurs bugs.
+
+1. `composer install`
+2. Faire passer `vendor/bin/phpstan analyse` sans erreur.
+3. Faire passer `php artisan test`.
+
+Explique à voix haute ton raisonnement : on évalue la démarche autant que la correction.
+
+## Démarrage
 
 ### Option A — Dev Container (recommandé)
 
@@ -27,8 +45,8 @@ Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) +
 
 ```bash
 cd apps/laravel
-php artisan test --filter=TransactionMonitoringTest
-php artisan serve                 # app sur http://localhost:8000
+vendor/bin/phpstan analyse
+php artisan test
 ```
 
 ### Option B — Installation locale
@@ -40,14 +58,6 @@ cd apps/laravel
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan test --filter=TransactionMonitoringTest
+vendor/bin/phpstan analyse
+php artisan test
 ```
-
-## ⚠️ Règles
-
-- ✅ Corrigez les fichiers buggés pour faire passer les tests
-- ❌ Ne modifiez pas les fichiers de test
-- ❌ Ne supprimez pas les assertions existantes
-
----
-*Qileo Tech Challenges Platform*
