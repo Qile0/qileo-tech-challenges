@@ -10,3 +10,7 @@ solutions/*.md
 
 # Laravel
 apps
+
+# Dart
+.dart_tool/
+pubspec.lock
